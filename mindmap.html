@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Integration Testing – Mind Map</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --surface: #141726;
+    --border: #1e2340;
+    --accent1: #7c6af7;
+    --accent2: #3de8a0;
+    --accent3: #f7c948;
+    --accent4: #f76c6c;
+    --accent5: #5bc8f5;
+    --text: #e8eaf6;
+    --muted: #7880a8;
+    --node-bg: #1a1e35;
+    --root-bg: #2a1f5e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Syne', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: auto;
+  }
+
+  header {
+    padding: 2rem 3rem 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  header .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent1); box-shadow: 0 0 12px var(--accent1); }
+  header h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  header span { font-family: 'Space Mono', monospace; font-size: .75rem; color: var(--muted); margin-left: auto; }
+
+  .canvas {
+    padding: 3rem 2rem 4rem;
+    overflow-x: auto;
+  }
+
+  .tree {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    width: max-content;
+  }
+
+  /* ROOT */
+  .root-node {
+    display: flex;
+    align-items: center;
+    align-self: center;
+    background: var(--root-bg);
+    border: 1.5px solid var(--accent1);
+    border-radius: 10px;
+    padding: .65rem 1.2rem;
+    font-weight: 800;
+    font-size: .95rem;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: #fff;
+    box-shadow: 0 0 24px #7c6af755, inset 0 0 16px #7c6af722;
+    white-space: nowrap;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* CONNECTOR WIRES */
+  .branches {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    position: relative;
+  }
+
+  .branch-row {
+    display: flex;
+    align-items: center;
+    position: relative;
+  }
+
+  /* Vertical spine line on the left of branches */
+  .spine {
+    position: absolute;
+    left: 0;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, transparent 0%, var(--accent1) 15%, var(--accent1) 85%, transparent 100%);
+    opacity: .4;
+  }
+
+  .h-wire {
+    width: 32px;
+    height: 2px;
+    background: var(--accent1);
+    opacity: .35;
+    flex-shrink: 0;
+  }
+
+  /* LEVEL 1 nodes (main categories) */
+  .l1-node {
+    display: flex;
+    align-items: center;
+    background: var(--node-bg);
+    border: 1px solid var(--accent1);
+    border-radius: 8px;
+    padding: .5rem .9rem;
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all .2s;
+    position: relative;
+    z-index: 2;
+  }
+  .l1-node:hover { background: #222848; box-shadow: 0 0 14px var(--accent1)44; }
+
+  /* SUB-BRANCHES after l1 node */
+  .sub-branches {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    position: relative;
+  }
+  .sub-spine {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, transparent 0%, var(--accent2) 15%, var(--accent2) 85%, transparent 100%);
+    opacity: .3;
+  }
+  .sub-row {
+    display: flex;
+    align-items: center;
+  }
+  .sub-wire {
+    width: 24px;
+    height: 2px;
+    flex-shrink: 0;
+    opacity: .3;
+  }
+
+  /* LEVEL 2 nodes */
+  .l2-node {
+    background: #111727;
+    border: 1px solid #2a3060;
+    border-radius: 6px;
+    padding: .35rem .75rem;
+    font-size: .72rem;
+    font-weight: 400;
+    white-space: nowrap;
+    color: #c0c8e8;
+    position: relative;
+    z-index: 2;
+    transition: background .15s;
+    cursor: default;
+  }
+  .l2-node:hover { background: #182040; }
+
+  /* LEVEL 3 sub-sub nodes */
+  .l3-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+  .l3-spine {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, transparent 0%, var(--accent3) 15%, var(--accent3) 85%, transparent 100%);
+    opacity: .25;
+  }
+  .l3-row { display: flex; align-items: center; }
+  .l3-wire {
+    width: 20px;
+    height: 2px;
+    flex-shrink: 0;
+    opacity: .25;
+  }
+  .l3-node {
+    background: transparent;
+    border: 1px solid #2e3660;
+    border-radius: 5px;
+    padding: .28rem .6rem;
+    font-size: .67rem;
+    color: #a0aac8;
+    white-space: nowrap;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* Color accents per section */
+  .c-purple  { --col: #7c6af7; }
+  .c-green   { --col: #3de8a0; }
+  .c-yellow  { --col: #f7c948; }
+  .c-red     { --col: #f76c6c; }
+  .c-blue    { --col: #5bc8f5; }
+  .c-pink    { --col: #f76cb0; }
+  .c-teal    { --col: #38d4c8; }
+  .c-orange  { --col: #f7944c; }
+
+  .l1-node { border-color: var(--col, var(--accent1)); }
+  .l1-node:hover { box-shadow: 0 0 14px var(--col, var(--accent1))44; }
+  .sub-spine { background: linear-gradient(to bottom, transparent 0%, var(--col, var(--accent2)) 15%, var(--col, var(--accent2)) 85%, transparent 100%); }
+  .sub-wire { background: var(--col, var(--accent2)); }
+
+  /* vertical center connector from root to first branch col */
+  .root-connector {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-self: stretch;
+  }
+  .rc-wire {
+    width: 36px;
+    height: 2px;
+    background: var(--accent1);
+    opacity: .4;
+    align-self: center;
+  }
+
+  /* spacing between branch rows */
+  .branch-row + .branch-row { margin-top: 6px; }
+  .sub-row + .sub-row { margin-top: 4px; }
+  .l3-row + .l3-row { margin-top: 3px; }
+
+  /* animated pulse on root */
+  @keyframes pulse-ring {
+    0%   { box-shadow: 0 0 0 0 #7c6af755, 0 0 24px #7c6af755, inset 0 0 16px #7c6af722; }
+    70%  { box-shadow: 0 0 0 10px #7c6af700, 0 0 32px #7c6af788, inset 0 0 16px #7c6af733; }
+    100% { box-shadow: 0 0 0 0 #7c6af700, 0 0 24px #7c6af755, inset 0 0 16px #7c6af722; }
+  }
+  .root-node { animation: pulse-ring 3s ease-in-out infinite; }
+
+  /* fade-in on load */
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .branch-row {
+    animation: fade-up .4s ease both;
+  }
+  .branch-row:nth-child(1)  { animation-delay: .05s; }
+  .branch-row:nth-child(2)  { animation-delay: .1s; }
+  .branch-row:nth-child(3)  { animation-delay: .15s; }
+  .branch-row:nth-child(4)  { animation-delay: .2s; }
+  .branch-row:nth-child(5)  { animation-delay: .25s; }
+  .branch-row:nth-child(6)  { animation-delay: .3s; }
+  .branch-row:nth-child(7)  { animation-delay: .35s; }
+  .branch-row:nth-child(8)  { animation-delay: .4s; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="dot"></div>
+  <h1>Integration Testing</h1>
+  <span>Mind Map</span>
+</header>
+
+<div class="canvas">
+<div class="tree">
+
+  <!-- ROOT -->
+  <div class="root-node">Integration<br>Testing</div>
+
+  <!-- ROOT WIRE -->
+  <div class="root-connector"><div class="rc-wire"></div></div>
+
+  <!-- ALL BRANCHES -->
+  <div class="branches">
+    <div class="spine"></div>
+
+    <!-- 1. Definition & Purpose -->
+    <div class="branch-row">
+      <div class="h-wire"></div>
+      <div class="l1-node c-purple">Definition &amp; Purpose</div>
+      <div class="sub-branches">
+        <div class="sub-spine"></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Testing combined components</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Focus on interactions</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Verify data exchange</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Identify interface defects</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Ensure functional compliance</div></div>
+      </div>
+    </div>
+
+    <!-- 2. Testing Approaches -->
+    <div class="branch-row">
+      <div class="h-wire"></div>
+      <div class="l1-node c-green">Testing Approaches</div>
+      <div class="sub-branches">
+        <div class="sub-spine"></div>
+
+        <!-- Big Bang -->
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Big Bang</div>
+          <div class="l3-wrap">
+            <div class="l3-spine"></div>
+            <div class="l3-row"><div class="l3-wire" style="background:#f7c948"></div><div class="l3-node">All modules coupled at once</div></div>
+            <div class="l3-row"><div class="l3-wire" style="background:#f7c948"></div><div class="l3-node">Faster setup for small projects</div></div>
+            <div class="l3-row"><div class="l3-wire" style="background:#f7c948"></div><div class="l3-node">Difficult to isolate root causes</div></div>
+          </div>
+        </div>
+
+        <!-- Bottom-Up -->
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Bottom-Up</div>
+          <div class="l3-wrap">
+            <div class="l3-spine"></div>
+            <div class="l3-row"><div class="l3-wire" style="background:#f7c948"></div><div class="l3-node">Low-level modules first</div></div>
+            <div class="l3-row"><div class="l3-wire" style="background:#f7c948"></div><div class="l3-node">Uses Drivers as placeholders</div></div>
+            <div class="l3-row"><div class="l3-wire" style="background:#f7c948"></div><div class="l3-node">Reliable foundation</div></div>
+          </div>
+        </div>
+
+        <!-- Incremental / Top-Down -->
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Incremental</div>
+          <div class="l3-wrap">
+            <div class="l3-spine"></div>
+            <div class="l3-row"><div class="l3-wire" style="background:#f7c948"></div><div class="l3-node">Top-Down: High-level modules first</div></div>
+            <div class="l3-row"><div class="l3-wire" style="background:#f7c948"></div><div class="l3-node">Uses Stubs as placeholders</div></div>
+            <div class="l3-row"><div class="l3-wire" style="background:#f7c948"></div><div class="l3-node">Early design validation</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Testing Methods -->
+    <div class="branch-row">
+      <div class="h-wire"></div>
+      <div class="l1-node c-yellow">Testing Methods</div>
+      <div class="sub-branches">
+        <div class="sub-spine"></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Black Box (Functional)</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">White Box (Structural)</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">API Testing</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Regression Testing</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Automated Testing</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">End-to-End (E2E)</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node c-yellow">Sandwich (Hybrid)</div>
+          <div class="l3-wrap">
+            <div class="l3-spine"></div>
+            <div class="l3-row"><div class="l3-wire" style="background:#f7c948"></div><div class="l3-node">Combines Top-Down and Bottom-Up</div></div>
+            <div class="l3-row"><div class="l3-wire" style="background:#f7c948"></div><div class="l3-node">Parallel testing</div></div>
+            <div class="l3-row"><div class="l3-wire" style="background:#f7c948"></div><div class="l3-node">Complex and costly</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Key Metrics & Areas -->
+    <div class="branch-row">
+      <div class="h-wire"></div>
+      <div class="l1-node c-blue">Key Metrics &amp; Areas</div>
+      <div class="sub-branches">
+        <div class="sub-spine"></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Data flow</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Interface coordination</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Communication protocols</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Complex dependencies</div></div>
+      </div>
+    </div>
+
+    <!-- 5. Test Scaffolding -->
+    <div class="branch-row">
+      <div class="h-wire"></div>
+      <div class="l1-node c-red">Test Scaffolding</div>
+      <div class="sub-branches">
+        <div class="sub-spine"></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Stubs: Simulate low-level components</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Drivers: Simulate high-level components</div></div>
+      </div>
+    </div>
+
+    <!-- 6. Tools -->
+    <div class="branch-row">
+      <div class="h-wire"></div>
+      <div class="l1-node c-teal">Tools</div>
+      <div class="sub-branches">
+        <div class="sub-spine"></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Playwright (UI &amp; E2E)</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Mocha (API)</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">WireMock (Service Mocking)</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Testgrid (Cloud-based)</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">SoapUI (Web Services)</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Katalon Studio</div></div>
+      </div>
+    </div>
+
+    <!-- 7. Process & Best Practices -->
+    <div class="branch-row">
+      <div class="h-wire"></div>
+      <div class="l1-node c-orange">Process &amp; Best Practices</div>
+      <div class="sub-branches">
+        <div class="sub-spine"></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Plan: Define scope and strategy</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Design: Create scenarios and mock data</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Execution: Run cases and report bugs</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Data Management: Database snapshots</div></div>
+        <div class="sub-row"><div class="sub-wire" style="background:var(--col)"></div><div class="l2-node">Teardown: Clean state after tests</div></div>
+      </div>
+    </div>
+
+  </div><!-- /branches -->
+</div><!-- /tree -->
+</div><!-- /canvas -->
+
+</body>
+</html>
